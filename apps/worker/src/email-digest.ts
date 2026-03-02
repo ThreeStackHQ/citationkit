@@ -4,6 +4,19 @@ import { db, users, prompts, scanResults, eq, and, gte } from '@citationkit/db'
 const resend = new Resend(process.env.RESEND_API_KEY)
 const FROM_EMAIL = process.env.RESEND_FROM_EMAIL ?? 'noreply@citationkit.threestack.io'
 
+/**
+ * SEC-005 FIX: HTML-escape user-supplied data before embedding in email HTML.
+ * Prevents XSS if a prompt label or text contains HTML/script tags.
+ */
+function escapeHtml(str: string): string {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;')
+}
+
 export async function sendWeeklyDigest(userId: string): Promise<void> {
   // Fetch user
   const [user] = await db
@@ -120,7 +133,7 @@ export async function sendWeeklyDigest(userId: string): Promise<void> {
         .map(
           (p) => `
         <div style="padding: 8px 0; border-bottom: 1px solid #30363d; color:#8b949e; font-size:14px">
-          ${p.label ? `<strong style="color:#e6edf3">${p.label}</strong> — ` : ''}${p.text}
+          ${p.label ? `<strong style="color:#e6edf3">${escapeHtml(p.label)}</strong> — ` : ''}${escapeHtml(p.text)}
         </div>
       `
         )

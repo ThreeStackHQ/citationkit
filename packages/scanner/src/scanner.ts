@@ -1,6 +1,40 @@
 import type { BrandMentionResult, ScanOptions, ScanResult } from './types'
 
 /**
+ * SEC-004 FIX: Sanitize user-supplied prompt text before sending to AI APIs.
+ *
+ * We strip common prompt injection patterns that attempt to hijack AI system
+ * instructions. The prompt is also hard-capped to 200 characters (Zod enforces
+ * this at the API layer, but we apply it here too as defense-in-depth).
+ */
+const INJECTION_PATTERNS: RegExp[] = [
+  /ignore\s+(previous|all|prior)\s+(instructions?|prompts?|context)/gi,
+  /disregard\s+(previous|all|prior)\s+(instructions?|prompts?|context)/gi,
+  /forget\s+(previous|all|prior)\s+(instructions?|prompts?)/gi,
+  /you\s+are\s+now\s+(a|an)\s+/gi,
+  /act\s+as\s+(if\s+you\s+are|an?\s+)/gi,
+  /system\s+prompt\s*:/gi,
+  /\[\[.*?\]\]/g, // Double-bracket injection markers
+  /<\|.*?\|>/g, // Token-style injections
+]
+
+export function sanitizePrompt(text: string): string {
+  let sanitized = text.trim()
+
+  // Hard cap at 200 chars (matches Zod schema)
+  if (sanitized.length > 200) {
+    sanitized = sanitized.slice(0, 200)
+  }
+
+  // Strip injection patterns
+  for (const pattern of INJECTION_PATTERNS) {
+    sanitized = sanitized.replace(pattern, '[removed]')
+  }
+
+  return sanitized
+}
+
+/**
  * Extract brand mentions from response text.
  * - Case-insensitive search
  * - position = paragraph number (1-based) where brand is first mentioned
@@ -123,15 +157,19 @@ export async function scanWithPerplexity(prompt: string, apiKey: string): Promis
 
 /**
  * Run a full scan for a given brand against a prompt engine.
+ * Applies prompt sanitization before sending to the AI API (SEC-004).
  */
 export async function scan(opts: ScanOptions): Promise<ScanResult> {
   const { prompt, engine, brandName, apiKey, knownCompetitors = [] } = opts
 
+  // SEC-004: Sanitize user prompt before sending to AI API
+  const safePrompt = sanitizePrompt(prompt)
+
   let responseText: string
   if (engine === 'chatgpt') {
-    responseText = await scanWithChatGPT(prompt, apiKey)
+    responseText = await scanWithChatGPT(safePrompt, apiKey)
   } else {
-    responseText = await scanWithPerplexity(prompt, apiKey)
+    responseText = await scanWithPerplexity(safePrompt, apiKey)
   }
 
   const brandResult = extractBrandMentions(responseText, brandName)
@@ -139,7 +177,7 @@ export async function scan(opts: ScanOptions): Promise<ScanResult> {
 
   return {
     engine,
-    prompt,
+    prompt: safePrompt,
     responseText,
     brandMentioned: brandResult.mentioned,
     brandPosition: brandResult.position,
