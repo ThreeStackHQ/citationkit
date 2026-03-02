@@ -1,0 +1,26 @@
+{
+  "name": "@citationkit/worker",
+  "version": "0.1.0",
+  "private": true,
+  "main": "src/index.ts",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "tsx src/index.ts",
+    "build": "tsc --noEmit",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "bullmq": "^5.34.7",
+    "ioredis": "^5.3.2",
+    "resend": "^4.1.2",
+    "node-cron": "^3.0.3",
+    "@citationkit/db": "workspace:*",
+    "@citationkit/scanner": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.5",
+    "@types/node-cron": "^3.0.11",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "name": "@citationkit/web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "next": "14.2.18",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "next-auth": "^5.0.0-beta.25",
+    "bcryptjs": "^2.4.3",
+    "zod": "^3.24.1",
+    "drizzle-orm": "^0.36.4",
+    "postgres": "^3.4.5",
+    "clsx": "^2.1.1",
+    "tailwind-merge": "^2.6.0",
+    "stripe": "^17.5.0",
+    "@citationkit/db": "workspace:*",
+    "@citationkit/scanner": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/node": "^22.10.5",
+    "@types/react": "^18.3.18",
+    "@types/react-dom": "^18.3.5",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.5.1",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.7.2"
+  }
+}
